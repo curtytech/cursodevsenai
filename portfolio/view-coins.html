@@ -438,36 +438,19 @@
 
                 onMounted(async () => {
                     try {
-                        const resposta = await fetch("https://onlinestorage.you.tec.br/api/getkey/senai/coinsnew");
-                        if (!resposta.ok) throw new Error(`Erro na API de Coins: ${resposta.status}`);
-                        const dados = await resposta.json();
-
                         const { data: membros, error } = await supabaseClient
                             .from('aluno')
-                            .select('nome, foto_url');
+                            .select('id, nome, coins, foto_url');
 
                         if (error) throw error;
 
-                        const fotosPorNome = {};
-                        (membros || []).forEach(membro => {
-                            if (membro.nome) {
-                                fotosPorNome[membro.nome.trim().toLowerCase()] = membro.foto_url || null;
-                            }
-                        });
-
-                        const usuarios = dados.value?.usuarios || [];
-
-                        alunos.value = usuarios.map(u => {
-                            const nomeLimpo = (u.nome || '').trim();
-                            return {
-                                id: u.id,
-                                nome: nomeLimpo,
-                                senha: u.senha,
-                                coins: Number(u.coins) || 0,
-                                foto: fotosPorNome[nomeLimpo.toLowerCase()] || null,
-                                liderancas: 0
-                            };
-                        });
+                        alunos.value = (membros || []).map(membro => ({
+                            id: membro.id,
+                            nome: (membro.nome || '').trim(),
+                            coins: Number(membro.coins) || 0,
+                            foto: membro.foto_url || null,
+                            liderancas: 0
+                        }));
 
                         if (alunos.value.length > 0) {
                             const lider = [...alunos.value].sort((a, b) => b.coins - a.coins)[0];

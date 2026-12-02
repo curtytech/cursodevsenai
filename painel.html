@@ -85,7 +85,7 @@
                     </div>
                     <div>
                         <label for="login-password" class="mb-1.5 block text-sm font-semibold text-slate-200">Senha</label>
-                        <input id="login-password" name="password" type="password" autocomplete="current-password" required
+                        <input id="login-password" name="password" type="password" autocomplete="current-password"
                             class="w-full rounded-xl border border-white/15 bg-slate-950/60 px-4 py-3 text-white placeholder:text-slate-500 focus:border-sky-300 focus:outline-none"
                             placeholder="Sua senha">
                     </div>
@@ -215,18 +215,18 @@
                 <form id="password-form" class="mt-5 space-y-4">
                     <div>
                         <label for="current-password" class="mb-1.5 block text-sm font-semibold text-slate-200">Senha atual</label>
-                        <input id="current-password" name="currentPassword" type="password" autocomplete="current-password" required disabled
+                        <input id="current-password" name="currentPassword" type="password" autocomplete="current-password" disabled
                             class="w-full rounded-xl border border-white/15 bg-slate-950/60 px-4 py-3 text-white focus:border-sky-300 focus:outline-none disabled:cursor-wait disabled:opacity-60">
                     </div>
                     <div>
                         <label for="new-password" class="mb-1.5 block text-sm font-semibold text-slate-200">Nova senha</label>
-                        <input id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" required disabled
+                        <input id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" disabled
                             class="w-full rounded-xl border border-white/15 bg-slate-950/60 px-4 py-3 text-white focus:border-sky-300 focus:outline-none disabled:cursor-wait disabled:opacity-60">
                         <p class="mt-1 text-xs text-slate-400">Use pelo menos 8 caracteres.</p>
                     </div>
                     <div>
                         <label for="confirm-password" class="mb-1.5 block text-sm font-semibold text-slate-200">Confirme a nova senha</label>
-                        <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required disabled
+                        <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" disabled
                             class="w-full rounded-xl border border-white/15 bg-slate-950/60 px-4 py-3 text-white focus:border-sky-300 focus:outline-none disabled:cursor-wait disabled:opacity-60">
                     </div>
                     <p id="password-message" class="hidden text-sm" role="status" aria-live="polite"></p>
@@ -249,8 +249,6 @@
     </div>
 
     <script>
-        const USERS_ENDPOINT = "https://onlinestorage.you.tec.br/api/getkey/senai/coinsnew";
-        const SAVE_ENDPOINT = "https://onlinestorage.you.tec.br/api/";
         const SUPABASE_URL = "https://eempgprspimlhzlofvjx.supabase.co";
         const SUPABASE_ANON_KEY = "sb_publishable_H8eepB7xyJndr_TdsvuiVw_pJbsPC5k";
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -259,7 +257,6 @@
         const bcrypt = window.dcodeIO && window.dcodeIO.bcrypt;
 
         let users = [];
-        let storageValue = null;
         let currentUser = null;
         let currentProfile = null;
 
@@ -347,22 +344,15 @@
             });
         }
 
-        async function fetchUserStorage() {
-            const response = await fetch(USERS_ENDPOINT, { cache: "no-store" });
-            if (!response.ok) {
-                throw new Error(`Não foi possível carregar os usuários (HTTP ${response.status}).`);
-            }
-
-            const data = await response.json();
-            if (!data.value || !Array.isArray(data.value.usuarios)) {
-                throw new Error("A resposta da API não contém a lista esperada de usuários.");
-            }
-            return data.value;
-        }
-
         async function readUsers() {
-            storageValue = await fetchUserStorage();
-            users = storageValue.usuarios;
+            const { data, error } = await supabaseClient
+                .from("aluno")
+                .select("id, nome, senha, coins, moedas_gastas, inventario");
+            if (error) {
+                throw new Error(`Não foi possível carregar os alunos do Supabase: ${error.message}`);
+            }
+
+            users = data || [];
 
             const placeholder = document.createElement("option");
             placeholder.value = "";
@@ -380,42 +370,39 @@
         }
 
         async function updateUserPassword(userId, currentPassword, newPassword) {
-            const latestStorageValue = await fetchUserStorage();
-            const matches = latestStorageValue.usuarios.filter(user =>
-                String(user.id) === String(userId)
-            );
-            if (matches.length !== 1) {
-                throw new Error("Não foi possível identificar seu cadastro. Saia e entre novamente.");
+            const { data: user, error } = await supabaseClient
+                .from("aluno")
+                .select("senha")
+                .eq("id", userId)
+                .single();
+            if (error) {
+                throw new Error("Não foi possível identificar seu cadastro no Supabase. Saia e entre novamente.");
             }
 
-            const user = matches[0];
-            const currentMatches = isBcryptHash(user.senha)
-                ? await comparePassword(currentPassword, user.senha)
-                : currentPassword === String(user.senha);
+            const senhaCadastrada = user.senha || "";
+            const currentMatches = isBcryptHash(senhaCadastrada)
+                ? await comparePassword(currentPassword, senhaCadastrada)
+                : currentPassword === senhaCadastrada;
             if (!currentMatches) {
-                throw new Error("A senha atual não confere com a senha cadastrada mais recente.");
+                throw new Error("A senha atual não confere com a senha cadastrada.");
             }
 
-            user.senha = await hashPassword(newPassword);
-            const response = await fetch(SAVE_ENDPOINT, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    bucket: "senai",
-                    key: "coinsnew",
-                    value: latestStorageValue
-                })
-            });
-            if (!response.ok) {
-                throw new Error(`A API recusou a gravação da senha (HTTP ${response.status}).`);
+            const newHash = await hashPassword(newPassword);
+            const { data: updated, error: updateError } = await supabaseClient
+                .from("aluno")
+                .update({ senha: newHash })
+                .eq("id", userId)
+                .select()
+                .single();
+            if (updateError) {
+                throw new Error(`Não foi possível salvar a nova senha no Supabase: ${updateError.message}`);
             }
 
-            storageValue = latestStorageValue;
-            users = latestStorageValue.usuarios;
+            users = users.map(u => String(u.id) === String(userId) ? updated : u);
             if (currentUser && String(currentUser.id) === String(userId)) {
-                currentUser = user;
+                currentUser = updated;
             }
-            return user;
+            return updated;
         }
 
         async function getProfileForUser(user) {
@@ -563,9 +550,10 @@
                     throw new Error("Selecione seu nome na lista.");
                 }
                 const password = elements.loginPassword.value;
-                const passwordMatches = isBcryptHash(user.senha)
-                    ? await comparePassword(password, user.senha)
-                    : password === String(user.senha);
+                const senhaCadastrada = user.senha || "";
+                const passwordMatches = isBcryptHash(senhaCadastrada)
+                    ? await comparePassword(password, senhaCadastrada)
+                    : password === senhaCadastrada;
                 if (!passwordMatches) {
                     throw new Error("Nome ou senha incorretos.");
                 }
@@ -676,21 +664,20 @@
                 if (!currentUser) {
                     throw new Error("Entre novamente para alterar sua senha.");
                 }
-                const latestStorageValue = await fetchUserStorage();
+                const { data: user, error } = await supabaseClient
+                    .from("aluno")
+                    .select("id, nome, senha, coins, moedas_gastas, inventario")
+                    .eq("id", currentUser.id)
+                    .single();
+                if (error) {
+                    throw new Error("Não foi possível recarregar seus dados no Supabase.");
+                }
                 if (requestId !== passwordLoadRequest) {
                     return;
                 }
 
-                const matches = latestStorageValue.usuarios.filter(user =>
-                    String(user.id) === String(currentUser.id)
-                );
-                if (matches.length !== 1) {
-                    throw new Error("Não foi possível identificar seu cadastro. Saia e entre novamente.");
-                }
-
-                storageValue = latestStorageValue;
-                users = latestStorageValue.usuarios;
-                currentUser = matches[0];
+                users = users.map(u => String(u.id) === String(user.id) ? user : u);
+                currentUser = user;
                 elements.passwordLoading.classList.add("hidden");
                 setPasswordFormEnabled(true);
                 document.getElementById("current-password").focus();
