@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pilares do Desenvolvimento de Sistemas | Apresentação Interativa</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            lilas: {
+              50: '#F5F3FF',
+              100: '#EDE9FE',
+              200: '#DDD6FE',
+              300: '#C4B5FD',
+              400: '#A78BFA',
+              500: '#8B5CF6',
+              600: '#7C3AED',
+              700: '#6D28D9',
+              800: '#5B21B6',
+              900: '#4C1D95',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Animações suaves para transição de slides e elementos visuais */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .slide-active {
+      display: flex !important;
+      animation: fadeSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .slide-hidden {
+      display: none !important;
+    }
+
+    /* Padrão sutil de grade lilás no fundo */
+    .bg-grid-lilas {
+      background-image: radial-gradient(#DDD6FE 1.25px, transparent 1.25px);
+      background-size: 24px 24px;
+    }
+
+    /* Barra de rolagem discreta caso a tela seja muito pequena em altura */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #F5F3FF;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #C4B5FD;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-lilas-50 text-slate-800 font-sans antialiased selection:bg-lilas-200 selection:text-lilas-900 overflow-hidden h-screen w-screen flex flex-col">
+
+  <!-- Barra de Progresso Superior -->
+  <header class="w-full bg-white/90 backdrop-blur-md border-b border-lilas-200 z-30 shrink-0">
+    <div class="w-full h-1.5 bg-lilas-100">
+      <div id="progressBar" class="h-full bg-gradient-to-r from-lilas-400 via-lilas-600 to-purple-700 transition-all duration-300 ease-out" style="width: 7.69%;"></div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between">
+      <!-- Identificação do Curso / Tema -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-lilas-500 to-lilas-700 flex items-center justify-center text-white shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-lilas-600 block leading-none">Fundamentos de TI</span>
+          <span class="text-xs sm:text-sm font-semibold text-slate-700 truncate max-w-[180px] sm:max-w-none block">Engenharia Humana & Sistêmica</span>
+        </div>
+      </div>
+
+      <!-- Indicadores Rápidos de Seção (Desktop) -->
+      <nav aria-label="Seções da apresentação" class="hidden lg:flex items-center gap-1.5 bg-lilas-50 p-1 rounded-xl border border-lilas-200/70">
+        <button onclick="goToSlide(0)" data-nav-group="intro" class="nav-pill px-3 py-1 rounded-lg text-xs font-semibold transition-all">Início</button>
+        <button onclick="goToSlide(2)" data-nav-group="sistemica" class="nav-pill px-3 py-1 rounded-lg text-xs font-semibold transition-all">1. Visão Sistêmica</button>
+        <button onclick="goToSlide(5)" data-nav-group="planejamento" class="nav-pill px-3 py-1 rounded-lg text-xs font-semibold transition-all">2. Planejamento</button>
+        <button onclick="goToSlide(8)" data-nav-group="organizacao" class="nav-pill px-3 py-1 rounded-lg text-xs font-semibold transition-all">3. Organização</button>
+        <button onclick="goToSlide(10)" data-nav-group="comunicacao" class="nav-pill px-3 py-1 rounded-lg text-xs font-semibold transition-all">4. Comunicação</button>
+        <button onclick="goToSlide(12)" data-nav-group="quiz" class="nav-pill px-3 py-1 rounded-lg text-xs font-semibold transition-all">Desafio</button>
+      </nav>
+
+      <!-- Contador de Slides -->
+      <div class="flex items-center gap-2">
+        <span id="slideBadge" class="px-3 py-1 rounded-full bg-lilas-100 text-lilas-800 font-mono text-xs font-bold border border-lilas-200">
+          Slide 1 / 13
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Área Principal dos Slides -->
+  <main id="slidesContainer" class="flex-1 relative w-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 overflow-y-auto custom-scroll flex items-center justify-center bg-grid-lilas">
+
+    <!-- =====================================================================
+         SLIDE 1: CAPA
+    ====================================================================== -->
+    <section class="slide slide-active w-full h-full flex-col items-center justify-center text-center max-w-4xl mx-auto" data-group="intro">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-lilas-100 border border-lilas-300 text-lilas-800 text-xs sm:text-sm font-semibold mb-6 shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-lilas-600 animate-ping"></span>
+        Guia Prático para Iniciantes em Desenvolvimento de Sistemas
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-tight mb-5">
+        Muito Além do Código: <br />
+        <span class="bg-gradient-to-r from-lilas-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent">
+          Os 4 Pilares de um Software de Sucesso
+        </span>
+      </h1>
+
+      <p class="text-base sm:text-lg text-slate-600 max-w-2xl mb-8 leading-relaxed">
+        Descubra como <strong>Visão Sistêmica</strong>, <strong>Planejamento Estratégico</strong>, <strong>Organização do Trabalho</strong> e <strong>Comunicação Profissional</strong> transformam ideias em sistemas reais e funcionais.
+      </p>
+
+      <!-- 4 Cards Miniatura dos Pilares -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 w-full mb-9">
+        <div class="bg-white p-4 rounded-2xl border border-lilas-200 shadow-sm flex flex-col items-center">
+          <div class="w-10 h-10 rounded-xl bg-lilas-100 text-lilas-600 flex items-center justify-center mb-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+          </div>
+          <span class="text-xs sm:text-sm font-bold text-slate-800">1. Visão Sistêmica</span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-lilas-200 shadow-sm flex flex-col items-center">
+          <div class="w-10 h-10 rounded-xl bg-lilas-100 text-lilas-600 flex items-center justify-center mb-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          </div>
+          <span class="text-xs sm:text-sm font-bold text-slate-800">2. Planejamento</span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-lilas-200 shadow-sm flex flex-col items-center">
+          <div class="w-10 h-10 rounded-xl bg-lilas-100 text-lilas-600 flex items-center justify-center mb-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          </div>
+          <span class="text-xs sm:text-sm font-bold text-slate-800">3. Organização</span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-lilas-200 shadow-sm flex flex-col items-center">
+          <div class="w-10 h-10 rounded-xl bg-lilas-100 text-lilas-600 flex items-center justify-center mb-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"/></svg>
+          </div>
+          <span class="text-xs sm:text-sm font-bold text-slate-800">4. Comunicação</span>
+        </div>
+      </div>
+
+      <button onclick="nextSlide()" class="group inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-lilas-600 to-purple-700 hover:from-lilas-700 hover:to-purple-800 text-white font-bold text-base sm:text-lg shadow-lg shadow-lilas-500/30 transition-all transform hover:-translate-y-0.5 cursor-pointer">
+        <span>Iniciar Apresentação</span>
+        <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+        </svg>
+      </button>
+      <p class="text-xs text-slate-400 mt-3">Dica: Você também pode usar as setas ⬅️ ➡️ ou Espaço no teclado</p>
+    </section>
+
+    <!-- =====================================================================
+         SLIDE 2: O FIO CONDUTOR (ESTUDO DE CASO)
+    ====================================================================== -->
+    <section class="slide slide-hidden w-full h-full flex-col justify-center max-w-6xl mx-auto" data-group="intro">
+      <div class="mb-6">
+        <span class="inline-block px-3 py-1 rounded-full bg-lilas-100 text-lilas-700 text-xs font-bold uppercase tracking-wider mb-2">Contexto Prático</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Nosso Fio Condutor: O Projeto <span class="text-lilas-600">"FastFood App"</span></h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-1">Para entender a teoria na prática, vamos acompanhar uma equipe criando um aplicativo de delivery de lanches.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Card do App Fictício -->
+        <div class="lg:col-span-5 bg-gradient-to-br from-lilas-600 to-purple-800 text-white rounded-3xl p-6 sm:p-7 shadow-xl flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-white/10 blur-xl"></div>
+          <div>
+            <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-xl text-xs font-semibold mb-4">
+              🍔 Estudo de Caso Realista
+            </div>
+            <h3 class="text-2xl font-bold mb-2">FastFood App v1.0</h3>
+            <p class="text-lilas-100 text-sm leading-relaxed mb-5">
+              Uma rede local de hamburguerias contratou uma equipe iniciante para construir seu aplicativo próprio de pedidos, pagamento online e rastreamento de entregas em <strong>60 dias</strong>.
+            </p>
+          </div>
+
+          <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 space-y-2.5 text-xs sm:text-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-lilas-200">Prazo de Entrega:</span>
+              <span class="font-bold">8 Semanas (4 Sprints)</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-lilas-200">Equipe:</span>
+              <span class="font-bold">5 Profissionais de TI</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-lilas-200">Desafio Principal:</span>
+              <span class="font-bold text-amber-300">Evitar atrasos e bugs críticos</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Como os 4 Pilares Impactam o Projeto -->
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl p-5 border border-lilas-200 shadow-sm hover:border-lilas-400 transition-colors">
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="w-7 h-7 rounded-lg bg-lilas-600 text-white font-bold text-xs flex items-center justify-center">01</span>
+              <h4 class="font-bold text-slate-900">Visão Sistêmica</h4>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600">Entender como a tela do cliente conversa com a cozinha, o estoque e o gateway de pagamento.</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-lilas-200 shadow-sm hover:border-lilas-400 transition-colors">
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="w-7 h-7 rounded-lg bg-lilas-600 text-white font-bold text-xs flex items-center justify-center">02</span>
+              <h4 class="font-bold text-slate-900">Planejamento Estratégico</h4>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600">Decidir o que vai para a primeira versão (pedir lanche) e o que fica para depois (clube de pontos).</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-lilas-200 shadow-sm hover:border-lilas-400 transition-colors">
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="w-7 h-7 rounded-lg bg-lilas-600 text-white font-bold text-xs flex items-center justify-center">03</span>
+              <h4 class="font-bold text-slate-900">Organização do Trabalho</h4>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600">Dividir tarefas entre Frontend, Backend e Testes sem que ninguém faça trabalho duplicado.</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-lilas-200 shadow-sm hover:border-lilas-400 transition-colors">
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="w-7 h-7 rounded-lg bg-lilas-600 text-white font-bold text-xs flex items-center justify-center">04</span>
+              <h4 class="font-bold text-slate-900">Comunicação & Postura</h4>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600">Alinhar expectativas com o dono da hamburgueria e resolver impasses técnicos com respeito.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SLIDE 3: 1. VISÃO SISTÊMICA (CONCEITO E DIAGRAMA INTERATIVO)
+    ====================================================================== -->
+    <section class="slide slide-hidden w-full h-full flex-col justify-center max-w-6xl mx-auto" data-group="sistemica">
+      <div class="mb-5">
+        <span class="inline-block px-3 py-1 rounded-full bg-lilas-100 text-lilas-700 text-xs font-bold uppercase tracking-wider mb-2">Pilar 1 • Visão Sistêmica</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">O que é Visão Sistêmica no Software?</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-1">É a capacidade de enxergar o sistema como um <strong>todo integrado</strong>, onde cada módulo depende e influencia os outros.</p>
+      </div>
+
+      <!-- Diagrama Interativo do Ecossistema FastFood App -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 border border-lilas-200 shadow-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <h3 class="text-sm font-bold text-lilas-800 uppercase tracking-wide flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-lilas-500"></span>
+            Arquitetura Conectada do FastFood App (Clique nos módulos para inspecionar)
+          </h3>
+          <span class="text-xs text-slate-500 italic">Nenhum código vive isolado!</span>
+        </div>
+
+        <!-- Nós do Sistema -->
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-5">
+          <button onclick="inspectNode('cliente')" class="sys-node active-node p-4 rounded-2xl border-2 border-lilas-600 bg-lilas-50 text-left transition-all cursor-pointer">
+            <div class="text-2xl mb-1">📱</div>
+            <div class="font-bold text-sm text-slate-900">Frontend (App)</div>
+            <div class="text-xs text-lilas-700 font-medium">Interface do Cliente</div>
+          </button>
+
+          <button onclick="inspectNode('backend')" class="sys-node p-4 rounded-2xl border-2 border-slate-200 hover:border-lilas-300 bg-slate-50 text-left transition-all cursor-pointer">
+            <div class="text-2xl mb-1">⚙️</div>
+            <div class="font-bold text-sm text-slate-900">Backend (API)</div>
+            <div class="text-xs text-slate-500 font-medium">Regras de Negócio</div>
+          </button>
+
+          <button onclick="inspectNode('banco')" class="sys-node p-4 rounded-2xl border-2 border-slate-200 hover:border-lilas-300 bg-slate-50 text-left transition-all cursor-pointer">
+            <div class="text-2xl mb-1">🗄️</div>
+            <div class="font-bold text-sm text-slate-900">Banco de Dados</div>
+            <div class="text-xs text-slate-500 font-medium">Pedidos & Estoque</div>
+          </button>
+
+          <button onclick="inspectNode('pagamento')" class="sys-node p-4 rounded-2xl border-2 border-slate-200 hover:border-lilas-300 bg-slate-50 text-left transition-all cursor-pointer">
+            <div class="text-2xl mb-1">💳</div>
+            <div class="font-bold text-sm text-slate-900">API Pagamento</div>
+            <div class="text-xs text-slate-500 font-medium">Pix / Cartão Externo</div>
+          </button>
+
+          <button onclick="inspectNode('cozinha')" class="sys-node col-span-2 md:col-span-1 p-4 rounded-2xl border-2 border-slate-200 hover:border-lilas-300 bg-slate-50 text-left transition-all cursor-pointer">
+            <div class="text-2xl mb-1">👨‍🍳</div>
+            <div class="font-bold text-sm text-slate-900">Painel Cozinha</div>
+            <div class="text-xs text-slate-500 font-medium">Operação Física</div>
+          </button>
+        </div>
+
+        <!-- Painel de Detalhe Dinâmico -->
+        <div id="nodeInspector" class="bg-lilas-900 text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <span id="nodeBadge" class="inline-block px-2.5 py-0.5 rounded-md bg-lilas-700 text-lilas-200 text-xs font-mono mb-1.5">MÓDULO: FRONTEND (APP)</span>
+            <p id="nodeDesc" class="text-sm sm:text-base text-lilas-50 leading-relaxed">
+              <strong>Papel no Sistema:</strong> Exibe o cardápio, coleta o endereço e envia o pedido para a API. Se o Frontend enviar dados incompletos, o Backend rejeita a compra e a cozinha nunca recebe o pedido.
+            </p>
+          </div>
+          <div class="shrink-0 bg-white/10 px-4 py-2.5 rounded-xl border border-white/15 text-xs">
+            <span class="text-lilas-300 block">Conexão Direta:</span>
+            <span id="nodeLinks" class="font-bold text-white">Usuário ↔ Backend API</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SLIDE 4: MICROCOSMO VS. MACROCOSMO
+    ====================================================================== -->
+    <section class="slide slide-hidden w-full h-full flex-col justify-center max-w-6xl mx-auto" data-group="sistemica">
+      <div class="mb-6">
+        <span class="inline-block px-3 py-1 rounded-full bg-lilas-100 text-lilas-700 text-xs font-bold uppercase tracking-wider mb-2">Pilar 1 • Escalas de Análise</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Microcosmo vs. Macrocosmo</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-1">Um bom desenvolvedor sabe dar <strong>zoom in</strong> no código e <strong>zoom out</strong> no negócio.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Card Microcosmo -->
+        <div class="bg-white rounded-3xl p-6 sm:p-7 border-2 border-lilas-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-3 py-1 rounded-xl bg-lilas-100 text-lilas-800 font-bold text-xs uppercase">🔍 Zoom In • Detalhe</span>
+              <span class="font-mono text-xs text-slate-400">componente.js</span>
+            </div>
+            <h3 class="text-2xl font-extrabold text-slate-900 mb-2">Microcosmo (A Parte)</h3>
+            <p class="text-slate-600 text-sm leading-relaxed mb-5">
+              É a análise focada em uma unidade específica: uma função, um botão, uma tabela do banco ou uma regra de validação isolada.
+            </p>
+
+            <!-- Bloco de Código Ilustrativo -->
+            <div class="bg-slate-900 text-lilas-200 font-mono text-xs p-4 rounded-2xl mb-4 overflow-x-auto">
+              <div class="text-slate-400 mb-1">// Exemplo no FastFood App:</div>
+              <div><span class="text-purple-400">function</span> <span class="text-amber-300">calcularFrete</span>(distanciaKm) {</div>
+              <div class="pl-4"><span class="text-purple-400">if</span> (distanciaKm &lt;= 3) <span class="text-purple-400">return</span> 5.00;</div>
+              <div class="pl-4"><span class="text-purple-400">return</span> distanciaKm * 2.50;</div>
+              <div>}</div>
+            </div>
+          </div>
+          <div class="bg-lilas-50 p-3.5 rounded-xl border border-lilas-200 text-xs text-lilas-900">
+            <strong>Foco:</strong> Performance, sintaxe limpa, tratamento de erros locais e testes unitários.
+          </div>
+        </div>
+
+        <!-- Card Macrocosmo -->
+        <div class="bg-gradient-to-br from-lilas-700 to-purple-900 text-white rounded-3xl p-6 sm:p-7 shadow-lg flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-3 py-1 rounded-xl bg-white/15 text-lilas-100 font-bold text-xs uppercase">🌐 Zoom Out • O Todo</span>
+              <span class="font-mono text-xs text-lilas-300">ecossistema</span>
+            </div>
+            <h3 class="text-2xl font-extrabold mb-2">Macrocosmo (O Sistema)</h3>
+            <p class="text-lilas-100 text-sm leading-relaxed mb-5">
+              É a visão ampla de como todas as partes trabalham juntas para gerar valor ao usuário final, sustentabilidade financeira e estabilidade operacional.
+            </p>
+
+            <!-- Exemplo Macro -->
+            <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 space-y-2.5 text-xs sm:text-sm mb-4">
+              <div class="font-bold text-amber-300">Impacto da mesma função no Macrocosmo:</div>
+              <p class="text-lilas-100">• Se o frete ficar caro demais, clientes abandonam o carrinho.</p>
+              <p class="text-lilas-100">• Se a API de mapas cair, o app inteiro trava na tela de checkout.</p>
+              <p class="text-lilas-100">• O valor do frete precisa bater com o repasse do motoboy no financeiro.</p>
+            </div>
+          </div>
+          <div class="bg-white/15 p-3.5 rounded-xl text-xs text-white">
+            <strong>Foco:</strong> Experiência do usuário, regras de negócio, integração e escalabilidade.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SLIDE 5: EFEITO DOMINÓ NO CÓDIGO (VISÃO SISTÊMICA NA PRÁTICA)
+    ====================================================================== -->
+    <section class="slide slide-hidden w-full h-full flex-col justify-center max-w-6xl mx-auto" data-group="sistemica">
+      <div class="mb-5">
+        <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold uppercase tracking-wider mb-2">Situação-Problema Real</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">O Efeito Dominó da Falta de Visão Sistêmica</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-1">Veja como uma "pequena" mudança sem olhar o todo pode derrubar o sistema inteiro em produção.</p>
+      </div>
+
+      <!-- Fluxograma Visual de Causa e Efeito -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 border border-lilas-200 shadow-md mb-5">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+          
+          <!-- Passo 1 -->
+          <div class="bg-lilas-50 border-2 border-lilas-300 rounded-2xl p-4 relative">
+            <span class="inline-block px-2 py-0.5 rounded bg-lilas-600 text-white text-[11px] font-bold mb-2">1. Ação Isolada (Micro)</span>
+            <h4 class="font-bold text-slate-900 text-sm mb-1">Alteração no Banco</h4>
+            <p class="text-xs text-slate-600">Um dev muda o campo <code class="bg-lilas-200/70 px-1 rounded">CEP</code> de texto (<code class="text-xs">"24000-000"</code>) para número inteiro (<code class="text-xs">24000000</code>) sem avisar ninguém.</p>
+          </div>
+
+          <!-- Passo 2 -->
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 relative">
+            <span class="inline-block px-2 py-0.5 rounded bg-amber-600 text-white text-[11px] font-bold mb-2">2. Falha de Contrato</span>
+            <h4 class="font-bold text-slate-900 text-sm mb-1">API de Frete Quebra</h4>
+            <p class="text-xs text-slate-600">O serviço de cálculo de entrega esperava um texto com hífen (<code class="text-xs">.split("-")</code>) e gera erro <code class="text-rose-600 font-bold">500 Internal Error</code>.</p>
+          </div>
+
+          <!-- Passo 3 -->
+          <div class="bg-orange-50 border-2 border-orange-300 rounded-2xl p-4 relative">
+            <span class="inline-block px-2 py-0.5 rounded bg-orange-600 text-white text-[11px] font-bold mb-2">3. Bloqueio no App</span>
+            <h4 class="font-bold text-slate-900 text-sm mb-1">Carrinho Travado</h4>
+            <p class="text-xs text-slate-600">Sem o valor do frete, o botão <strong>"Finalizar Pedido"</strong> fica carregando infinitamente no celular do cliente.</p>
+          </div>
+
+          <!-- Passo 4 -->
+          <div class="bg-rose-50 border-2 border-rose-400 rounded-2xl p-4 relative">
+            <span class="inline-block px-2 py-0.5 rounded bg-rose-600 text-white text-[11px] font-bold mb-2">4. Impacto no Negócio</span>
+            <h4 class="font-bold text-slate-900 text-sm mb-1">Prejuízo Sexta à Noite</h4>
+            <p class="text-xs text-slate-600">A hamburgueria perde R$ 4.500 em vendas no horário de pico e recebe avaliações 1 estrela na loja de apps.</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Lição Prática -->
+      <div class="bg-gradient-to-r from-lilas-600 to-purple-700 text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0 text-xl">💡</div>
+          <p class="text-xs sm:text-sm leading-relaxed">
+            <strong>Regra de Ouro da Visão Sistêmica:</strong> Antes de alterar qualquer código ou banco de dados, pergunte: <em>"Quem consome essa informação? Quais telas ou serviços dependem dela?"</em>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SLIDE 6: 2. PLANEJAMENTO ESTRATÉGICO (CONCEITO, OBJETIVOS E METAS)
+    ====================================================================== -->
+    <section class="slide slide-hidden w-full h-full flex-col justify-center max-w-6xl mx-auto" data-group="planejamento">
+      <div class="mb-6">
+        <span class="inline-block px-3 py-1 rounded-full bg-lilas-100 text-lilas-700 text-xs font-bold uppercase tracking-wider mb-2">Pilar 2 • Planejamento Estratégico</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Planejar Antes de Codar</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-1">Escrever código sem planejamento é como construir uma casa sem planta: gera retrabalho e desperdício.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Conceito -->
+        <div class="bg-white rounded-3xl p-6 border border-lilas-200 shadow-sm">
+          <div class="w-11 h-11 rounded-2xl bg-lilas-100 text-lilas-600 flex items-center justify-center mb-4 font-bold text-lg">🧭</div>
+          <h3 class="text-xl font-bold text-slate-900 mb-2">O que é Planejamento Estratégico?</h3>
+          <p class="text-sm text-slate-600 leading-relaxed mb-4">
+            É o processo de definir <strong>onde queremos chegar</strong>, quais caminhos vamos seguir e como alocaremos tempo, pessoas e tecnologia para atingir o sucesso do projeto.
+          </p>
+          <div class="p-3 bg-lilas-50 rounded-xl text-xs text-lilas-800 font-medium">
+            Evita o famoso: <em>"Programamos por 3 meses, mas não era isso que o cliente precisava."</em>
+          </div>
+        </div>
+
+        <!-- Objetivos -->
+        <div class="bg-white rounded-3xl p-6 border border-lilas-200 shadow-sm">
+          <div class="w-11 h-11 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center mb-4 font-bold text-lg">🎯</div>
+          <h3 class="text-xl font-bold text-slate-900 mb-2">Objetivos (O Alvo)</h3>
+          <p class="text-sm text-slate-600 leading-relaxed mb-4">
+            São os <strong>propósitos maiores</strong> e qualitativos que orientam o projeto. Respondem à pergunta: <em>"Qual problema queremos resolver?"</em>
+          </p>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2 text-xs">
+            <span class="font-bold text-lilas-700 block uppercase">Exemplos no FastFood App:</span>
+            <p class="text-slate-700">✅ Digitalizar os pedidos para reduzir filas no balcão.</p>
+            <p class="text-slate-700">✅ Aumentar as vendas de delivery nos finais de semana.</p>
+          </div>
+        </div>
+
+        <!-- Metas -->
+        <div class="bg-gradient-to-br from-lilas-600 to-purple-800 text-white rounded-3xl p-6 shadow-md">
+          <div class="w-11 h-11 rounded-2xl bg-white/15 text-white flex items-center justify-center mb-4 font-bold text-lg">📏</div>
+          <h3 class="text-xl font-bold mb-2">Metas (Os Degraus)</h3>
+          <p class="text-sm text-lilas-100 leading-relaxed mb-4">
+            São marcos <strong>específicos, mensuráveis e com prazo</strong> que comprovam que estamos alcançando o objetivo.
+          </p>
+          <div class="bg-white/10 border border-white/20 rounded-2xl p-3.5 space-y-2 text-xs">
+            <span class="font-bold text-amber-300 block uppercase">Exemplos Mensuráveis:</span>
+            <p>🚀 Lançar a versão 1.0 em <strong>60 dias</strong>.</p>
+            <p>⚡ Garantir que o pedido seja concluído em menos de <strong>90 segundos</strong>.</p>
+            <p>📈 Atingir <strong>500 pedidos/semana</strong> no 1º mês.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SLIDE 7: PRIORIZAÇÃO E USO EFICIENTE DE RECURSOS
+    ====================================================================== -->
+    <section class="slide slide-hidden w-full h-full flex-col justify-center max-w-6xl mx-auto" data-group="planejamento">
+      <div class="mb-5">
+        <span class="inline-block px-3 py-1 rounded-full bg-lilas-100 text-lilas-700 text-xs font-bold uppercase tracking-wider mb-2">Pilar 2 • Foco & Eficiência</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Definição de Prioridades e Recursos</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-1">Tempo e orçamento são limitados. Saber o que <strong>NÃO</strong> fazer agora é tão importante quanto codar.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- Matriz de Priorização MVP -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-lilas-200 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-lilas-600 text-white text-xs">MVP</span>
+            Priorização no FastFood App (Produto Mínimo Viável)
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- Alta Prioridade -->
+            <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4">
+              <div class="text-xs font-extrabold text-emerald-800 uppercase mb-2 flex items-center justify-between">
+                <span>🔥 Essencial (Sprint 1-2)</span>
+                <span>Alta Prioridade</span>
+              </div>
+              <ul class="text-xs text-slate-700 space-y-1.5">
+                <li>✔ Cadastro e login simples</li>
+                <li>✔ Visualizar cardápio com preços</li>
+                <li>✔ Carrinho e pagamento via Pix</li>
+                <li>✔ Envio do pedido para a cozinha</li>
+              </ul>
+            </div>
+
+            <!-- Média Prioridade -->
+            <div class="bg-lilas-50 border border-lilas-200 rounded-2xl p-4">
+              <div class="text-xs font-extrabold text-lilas-800 uppercase mb-2 flex items-center justify-between">
+                <span>⭐ Importante (Sprint 3-4)</span>
+                <span>Média Prioridade</span>
+              </div>
+              <ul class="text-xs text-slate-700 space-y-1.5">
+                <li>🔹 Pagamento com Cartão de Crédito</li>
+                <li>🔹 Status do pedido em tempo real</li>
+                <li>🔹 Cupons de desconto</li>
+                <li>🔹 Histórico de pedidos anteriores</li>
+              </ul>
+            </div>
+
+            <!-- Baixa Prioridade (Versão 2.0) -->
+            <div class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold text-slate-500 uppercase">⏳ Desejável (Futuro / Versão 2.0):</span>
+                <p class="text-xs text-slate-600">Programa de fidelidade com pontos, mapa animado do motoboy e tema escuro automático.</p>
+              </div>
+              <span class="shrink-0 px-3 py-1 rounded-lg bg-slate-200 text-slate-700 text-xs font-semibold">Fica para depois</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Uso Eficiente dos Recursos -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-2xl p-5 border border-lilas-200 shadow-sm">
+            <h4 class="font-bold text-slate-900 text-base mb-3">Uso Inteligente dos Recursos</h4>
+            <div class="space-y-3 text-xs sm:text-sm">
+              <div class="flex items-start gap-3">
+                <span class="w-8 h-8 rounded-xl bg-lilas-100 text-lilas-700 flex items-center justify-center shrink-0 font-bold">⏱️</span>
+                <div>
+                  <strong class="text-slate-900 block">Tempo:</strong>
+                  <span class="text-slate-600">Evitar gastar 2 semanas criando uma animação complexa enquanto o botão de compra ainda não funciona.</span>
+                </div>
+              </div>
+              <div class="flex items-start gap-3">
+                <span class="w-8 h-8 rounded-xl bg-lilas-100 text-lilas-700 flex items-center justify-center shrink-0 font-bold">🛠️</span>
+                <div>
+                  <strong class="text-slate-900 block">Tecnologia (Não reinvente a roda):</strong>
+                  <span class="text-slate-600">Usar APIs prontas de pagamento (Stripe/Mercado Pago) em vez de criar um sistema bancário do zero.</span>
+                </div>
+              </div>
+              <div class="flex items-start gap-3">
+                <span class="w-8 h-8 rounded-xl bg-lilas-100 text-lilas-700 flex items-center justify-center shrink-0 font-bold">👥</span>
+                <div>
+                  <strong class="text-slate-900 block">Pessoas:</strong>
+                  <span class="text-slate-600">Alocar cada integrante nas tarefas compatíveis com suas habilidades e apoiar quem está aprendendo.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SLIDE 8: PLANEJAMENTO NA ROTINA DEV (ROADMAP DE PROJETO)
+    ====================================================================== -->
+    <section class="slide slide-hidden w-full h-full flex-col justify-center max-w-6xl mx-auto" data-group="planejamento">
+      <div class="mb-6">
+        <span class="inline-block px-3 py-1 rounded-full bg-lilas-100 text-lilas-700 text-xs font-bold uppercase tracking-wider mb-2">Pilar 2 • Plano de Ação</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Planejamento das Ações na Prática</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-1">Como transformar objetivos estratégicos em etapas executáveis de um projeto de software.</p>
+      </div>
+
+      <!-- Timeline / Roadmap Horizontal -->
+      <div class="bg-white rounded-3xl p-6 border border-lilas-200 shadow-md mb-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          
+          <div class="rounded-2xl bg-lilas-50 border border-lilas-200 p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-lilas-700">FASE 01 • Semanas 1-2</span>
+                <span class="text-lg">📐</span>
+              </div>
+              <h3 class="font-bold text-slate-900 text-base mb-1.5">Descoberta & Arquitetura</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Levantamento de requisitos com o cliente, protótipo das telas (Figma) e modelagem do banco de dados.</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-lilas-200 text-[11px] font-semibold text-lilas-800">
+              Entregável: Protótipo aprovado
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-lilas-100/70 border border-lilas-300 p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-lilas-800">FASE 02 • Semanas 3-5</span>
+                <span class="text-lg">💻</span>
+              </div>
+              <h3 class="font-bold text-slate-900 text-base mb-1.5">Desenvolvimento do MVP</h3>
+              <p class="text-xs text-slate-700 leading-relaxed">Codificação do Frontend, criação das APIs de pedidos e integração com pagamento Pix.</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-lilas-300 text-[11px] font-semibold text-lilas-900">
+              Entregável: Versão funcional interna
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-purple-100/80 border border-purple-300 p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-purple-800">FASE 03 • Semanas 6-7</span>
+                <span class="text-lg">🧪</span>
+              </div>
+              <h3 class="font-bold text-slate-900 text-base mb-1.5">Testes & Ajustes</h3>
+              <p class="text-xs text-slate-700 leading-relaxed">Simulação de pedidos reais, testes de carga, correção de bugs e validação com funcionários da loja.</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-purple-300 text-[11px] font-semibold text-purple-900">
+              Entregável: Sistema homologado
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-gradient-to-br from-lilas-600 to-purple-800 text-white p-4 flex flex-col justify-between shadow-sm">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-lilas-200">FASE 04 • Semana 8</span>
+                <span class="text-lg">🚀</span>
+              </div>
+              <h3 class="font-bold text-base mb-1.5">Lançamento & Monitoramento</h3>
+              <p class="text-xs text-lilas-100 leading-relaxed">Publicação nas lojas, acompanhamento dos primeiros pedidos reais e métricas de desempenho.</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-white/20 text-[11px] font-semibold text-amber-300">
+              Entregável: App no ar gerando valor!
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Exemplos de Objetivos Técnicos vs Negócio -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-white px-5 py-3.5 rounded-2xl border border-lilas-200 flex items-center gap-3">
+          <span class="text-xl">⚙️</span>
+          <div class="text-xs sm:text-sm">
+            <strong class="text-slate-900">Objetivo Técnico:</strong> <span class="text-slate-600">Garantir 99,9% de disponibilidade e resposta da API abaixo de 300ms.</span>
+          </div>
+        </div>
+        <div class="bg-white px-5 py-3.5 rounded-2xl border border-lilas-200 flex items-center gap-3">
+          <span class="text-xl">💼</span>
+          <div class="text-xs sm:text-sm">
+            <strong class="text-slate-900">Objetivo de Negócio:</strong> <span class="text-slate-600">Reduzir em 40% o tempo de atendimento telefônico da hamburgueria.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SLIDE 9: 3. ORGANIZAÇÃO DO TRABALHO (ESTRUTURAS E PAPÉIS)
+    ====================================================================== -->
+    <section class="slide slide-hidden w-full h-full flex-col justify-center max-w-6xl mx-auto" data-group="organizacao">
+      <div class="mb-5">
+        <span class="inline-block px-3 py-1 rounded-full bg-lilas-100 text-lilas-700 text-xs font-bold uppercase tracking-wider mb-2">Pilar 3 • Organização do Trabalho</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Estruturas, Cargos e Responsabilidades</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-1">Quando todo mundo é responsável por tudo, ninguém entrega nada. A organização define papéis claros.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Comparação de Estruturas -->
+        <div class="lg:col-span-4 bg-white rounded-3xl p-5 border border-lilas-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="font-bold text-slate-900 text-base mb-3">Estruturas Organizacionais</h3>
+            
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 mb-3">
+              <span class="text-xs font-bold text-slate-700 block mb-1">🏛️ Hierárquica Tradicional</span>
+              <p class="text-xs text-slate-600">Decisões descem de diretores para gerentes e analistas. Útil para governança e grandes corporações, porém mais lenta para mudanças.</p>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-lilas-50 border border-lilas-300">
+              <span class="text-xs font-bold text-lilas-800 block mb-1">⚡ Squads Ágeis (Moderna em TI)</span>
+              <p class="text-xs text-lilas-900">Equipes pequenas e multidisciplinares com autonomia para construir, testar e entregar partes completas do produto.</p>
+            </div>
+          </div>
+
+          <div class="mt-4 text-xs text-slate-500 italic">
+            No FastFood App, usamos uma Squad Ágil de 5 pessoas.
+          </div>
+        </div>
+
+        <!-- Papéis da Equipe de Software -->
+        <div class="lg:col-span-8 bg-white rounded-3xl p-5 border border-lilas-200 shadow-sm">
+          <h3 class="font-bold text-slate-900 text-base mb-3">Distribuição de Papéis na Squad "FastFood App"</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            
+            <div class="p-3.5 rounded-2xl border border-lilas-100 bg-lilas-50/40 flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-lilas-600 text-white font-bold text-xs flex items-center justify-center shrink-0">PO</div>
+              <div>
+                <h4 class="font-bold text-sm text-slate-900">Product Owner (Dono do Produto)</h4>
+                <p class="text-xs text-slate-600">Conversa com o cliente, entende as necessidades do negócio e prioriza o que deve ser feito primeiro.</p>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl border border-lilas-100 bg-lilas-50/40 flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-purple-700 text-white font-bold text-xs flex items-center justify-center shrink-0">TL</div>
+              <div>
+                <h4 class="font-bold text-sm text-slate-900">Tech Lead (Líder Técnico)</h4>
+                <p class="text-xs text-slate-600">Define a arquitetura do sistema, apoia os devs iniciantes, revisa códigos e garante a visão sistêmica.</p>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl border border-lilas-100 bg-lilas-50/40 flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">FE</div>
+              <div>
+                <h4 class="font-bold text-sm text-slate-900">Dev Frontend & UI</h4>
+                <p class="text-xs text-slate-600">Constrói as telas do aplicativo, botões, animações e garante boa usabilidade no celular.</p>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl border border-lilas-100 bg-lilas-50/40 flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-violet-600 text-white font-bold text-xs flex items-center justify-center shrink-0">BE</div>
+              <div>
+                <h4 class="font-bold text-sm text-slate-900">Dev Backend & Dados</h4>
+                <p class="text-xs text-slate-600">Cria as APIs, regras de cálculo, segurança, banco de dados e integração com Pix/Cartão.</p>
+              </div>
+            </div>
+
+            <div class="sm:col-span-2 p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/50 flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0">QA</div>
+              <div>
+                <h4 class="font-bold text-sm text-slate-900">Analista de QA (Qualidade e Testes)</h4>
+                <p class="text-xs text-slate-600">Testa cenários extremos (ex: tentar pedir sem internet ou com cupom vencido) para encontrar falhas antes do cliente final.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SLIDE 10: SISTEMAS ADMINISTRATIVOS E CONTROLE DE ATIVIDADES
+    ====================================================================== -->
+    <section class="slide slide-hidden w-full h-full flex-col justify-center max-w-6xl mx-auto" data-group="organizacao">
+      <div class="mb-5">
+        <span class="inline-block px-3 py-1 rounded-full bg-lilas-100 text-lilas-700 text-xs font-bold uppercase tracking-wider mb-2">Pilar 3 • Processos e Controle</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Sistemas Administrativos e Gestão Visual</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-1">Como administrar tarefas, acompanhar prazos e controlar resultados usando ferramentas modernas (ex: Jira, Trello, GitHub Projects).</p>
+      </div>
+
+      <!-- Mini Quadro Kanban Visual -->
+      <div class="bg-white rounded-3xl p-5 border border-lilas-200 shadow-md mb-4">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-lilas-800">📋 Quadro Kanban — Sprint 2 (FastFood App)</span>
+          <span class="text-xs text-slate-500">Transparência total do fluxo de trabalho</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <!-- Coluna 1 -->
+          <div class="bg-slate-100/80 rounded-2xl p-3 border border-slate-200">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold text-slate-700">📌 A Fazer (To Do)</span>
+              <span class="text-[11px] bg-slate-200 px-2 py-0.5 rounded-full font-bold">2</span>
+            </div>
+            <div class="space-y-2">
+              <div class="bg-white p-2.5 rounded-xl shadow-xs border border-slate-200 text-xs">
+                <span class="text-[10px] font-bold text-indigo-600 block">FRONTEND</span>
+                Tela de acompanhamento do motoboy
+              </div>
+              <div class="bg-white p-2.5 rounded-xl shadow-xs border border-slate-200 text-xs">
+                <span class="text-[10px] font-bold text-emerald-600 block">QA</span>
+                Criar roteiro de testes do carrinho
+              </div>
+            </div>
+          </div>
+
+          <!-- Coluna 2 -->
+          <div class="bg-lilas-50 rounded-2xl p-3 border border-lilas-200">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold text-lilas-800">⚡ Em Andamento</span>
+              <span class="text-[11px] bg-lilas-200 text-lilas-900 px-2 py-0.5 rounded-full font-bold">2</span>
+            </div>
+            <div class="space-y-2">
+              <div class="bg-white p-2.5 rounded-xl shadow-xs border border-lilas-300 text-xs">
+                <span class="text-[10px] font-bold text-violet-600 block">BACKEND • Dev Ana</span>
+                Integração com API do Pix
+              </div>
+              <div class="bg-white p-2.5 rounded-xl shadow-xs border border-lilas-300 text-xs">
+                <span class="text-[10px] font-bold text-indigo-600 block">FRONTEND • Dev Lucas</span>
+                Validação do campo de endereço
+              </div>
+            </div>
+          </div>
+
+          <!-- Coluna 3 -->
+          <div class="bg-amber-50/70 rounded-2xl p-3 border border-amber-200">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold text-amber-800">🔎 Revisão / Testes</span>
+              <span class="text-[11px] bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full font-bold">1</span>
+            </div>
+            <div class="space-y-2">
+              <div class="bg-white p-2.5 rounded-xl shadow-xs border border-amber-300 text-xs">
+                <span class="text-[10px] font-bold text-purple-700 block">CODE REVIEW • Tech Lead</span>
+                Cálculo de taxa de entrega por bairro
+              </div>
+            </div>
+          </div>
+
+          <!-- Coluna 4 -->
+          <div class="bg-emerald-50/70 rounded-2xl p-3 border border-emerald-200">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold text-emerald-800">✅ Concluído (Done)</span>
+              <span class="text-[11px] bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-full font-bold">2</span>
+            </div>
+            <div class="space-y-2">
+              <div class="bg-white p-2.5 rounded-xl shadow-xs border border-emerald-200 text-xs opacity-90">
+                <span class="text-[10px] font-bold text-slate-500 block">ENTREGUE</span>
+                Cadastro e login de usuários
+              </div>
+              <div class="bg-white p-2.5 rounded-xl shadow-xs border border-emerald-200 text-xs opacity-90">
+                <span class="text-[10px] font-bold text-slate-500 block">ENTREGUE</span>
+                Listagem do cardápio digital
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Processos Administrativos de Controle -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div class="bg-white p-3.5 rounded-2xl border border-lilas-200">
+          <strong class="text-lilas-700 block mb-0.5">🔄 Daily (15 min/dia):</strong>
+          <span class="text-slate-600">Alinhamento rápido: o que fiz ontem, o que farei hoje e se há algum bloqueio.</span>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-lilas-200">
+          <strong class="text-lilas-700 block mb-0.5">🌿 Versionamento (Git):</strong>
+          <span class="text-slate-600">Controle histórico de quem alterou cada linha de código, evitando perda de arquivos.</span>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-lilas-200">
+          <strong class="text-lilas-700 block mb-0.5">📊 Métricas & Prazos:</strong>
+          <span class="text-slate-600">Acompanhar o ritmo de entregas (Burndown) para antecipar atrasos antes do prazo final.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SLIDE 11: 4. COMUNICAÇÃO PROFISSIONAL E COLABORAÇÃO
+    ====================================================================== -->
+    <section class="slide slide-hidden w-full h-full flex-col justify-center max-w-6xl mx-auto" data-group="comunicacao">
+      <div class="mb-5">
+        <span class="inline-block px-3 py-1 rounded-full bg-lilas-100 text-lilas-700 text-xs font-bold uppercase tracking-wider mb-2">Pilar 4 • Comunicação Profissional</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">A Ponte Entre Devs, Gestores e Clientes</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-1">A maioria das falhas em projetos de software não nasce no compilador, mas em <strong>ruídos de comunicação</strong>.</p>
+      </div>
+
+      <!-- Comparação Visual: Comunicação Ruim vs Comunicação Profissional -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-5">
+        <!-- Ruim -->
+        <div class="bg-rose-50/70 border-2 border-rose-200 rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center gap-2 text-rose-700 font-bold text-sm mb-3">
+            <span class="w-7 h-7 rounded-full bg-rose-200 flex items-center justify-center">✕</span>
+            Comunicação Ruidosa ("Tecniquês" ou Vaga)
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-rose-200 text-xs sm:text-sm text-slate-700 italic mb-3">
+            "Chefe, deu erro de CORS e timeout no endpoint POST /checkout porque o JSON veio malformado do front. Vai atrasar."
+          </div>
+          <ul class="text-xs text-rose-800 space-y-1.5">
+            <li>• O dono da hamburgueria não entende termos técnicos.</li>
+            <li>• Gera insegurança e sensação de falta de controle.</li>
+            <li>• Não apresenta solução nem novo prazo estimado.</li>
+          </ul>
+        </div>
+
+        <!-- Clara e Profissional -->
+        <div class="bg-emerald-50/70 border-2 border-emerald-300 rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center gap-2 text-emerald-800 font-bold text-sm mb-3">
+            <span class="w-7 h-7 rounded-full bg-emerald-200 flex items-center justify-center">✓</span>
+            Comunicação Clara, Empática e Orientada à Solução
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-emerald-200 text-xs sm:text-sm text-slate-700 italic mb-3">
+            "Identificamos uma falha na comunicação entre a tela de pagamento e o servidor. Já estamos ajustando o formato dos dados e até às 16h estará funcionando."
+          </div>
+          <ul class="text-xs text-emerald-900 space-y-1.5">
+            <li>• Traduz o problema técnico para o impacto real.</li>
+            <li>• Transmite profissionalismo, transparência e calma.</li>
+            <li>• Apresenta encaminhamento claro e previsão de entrega.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 3 Fluxos de Comunicação -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+        <div class="bg-white p-4 rounded-2xl border border-lilas-200 shadow-xs">
+          <span class="font-bold text-lilas-700 block mb-1">💻 Dev ↔ Dev</span>
+          <p class="text-slate-600">Documentar código, escrever commits claros e fazer revisões (Code Review) respeitosas e construtivas.</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-lilas-200 shadow-xs">
+          <span class="font-bold text-lilas-700 block mb-1">📊 Dev ↔ Gestores</span>
+          <p class="text-slate-600">Reportar impedimentos cedo! Avisar um risco na terça-feira permite corrigir a rota antes da entrega na sexta.</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-lilas-200 shadow-xs">
+          <span class="font-bold text-lilas-700 block mb-1">🤝 Equipe ↔ Cliente</span>
+          <p class="text-slate-600">Escuta ativa: confirmar o entendimento dos requisitos com exemplos visuais antes de sair programando.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SLIDE 12: POSTURA PROFISSIONAL, CONFLITOS E SATISFAÇÃO NO TRABALHO
+    ====================================================================== -->
+    <section class="slide slide-hidden w-full h-full flex-col justify-center max-w-6xl mx-auto" data-group="comunicacao">
+      <div class="mb-5">
+        <span class="inline-block px-3 py-1 rounded-full bg-lilas-100 text-lilas-700 text-xs font-bold uppercase tracking-wider mb-2">Pilar 4 • Cultura & Convivência</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Postura, Resolução de Conflitos e Bem-Estar</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-1">Tecnologia é feita por pessoas. Um ambiente saudável multiplica a produtividade e a qualidade do software.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Resolução de Conflitos -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-lilas-200 shadow-sm">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg mb-3">⚖️</div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">Administração de Conflitos</h3>
+          <p class="text-xs text-slate-600 mb-3 leading-relaxed">
+            Divergências técnicas são normais (ex: <em>"Qual banco de dados usar?"</em>). O segredo é focar no <strong>problema</strong>, nunca atacar a <strong>pessoa</strong>.
+          </p>
+          <div class="bg-lilas-50 p-3 rounded-xl text-xs text-lilas-900 space-y-1">
+            <p><strong>1.</strong> Ouça o argumento do colega sem interromper.</p>
+            <p><strong>2.</strong> Compare prós e contras com dados técnicos.</p>
+            <p><strong>3.</strong> Decidam juntos o que é melhor para o projeto.</p>
+          </div>
+        </div>
+
+        <!-- Postura e Ética -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-lilas-200 shadow-sm">
+          <div class="w-10 h-10 rounded-xl bg-lilas-100 text-lilas-700 flex items-center justify-center text-lg mb-3">🛡️</div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">Postura & Responsabilidade</h3>
+          <ul class="text-xs text-slate-600 space-y-2.5 leading-relaxed">
+            <li class="flex items-start gap-2">
+              <span class="text-lilas-600 font-bold">•</span>
+              <span><strong>Autorresponsabilidade:</strong> Errou um deploy? Assuma, ajude a corrigir e documente o aprendizado.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-lilas-600 font-bold">•</span>
+              <span><strong>Normas de Convivência:</strong> Pontualidade nas reuniões, respeito à diversidade e sigilo sobre dados sensíveis (LGPD).</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-lilas-600 font-bold">•</span>
+              <span><strong>Colaboração:</strong> Compartilhar conhecimento eleva o nível de toda a equipe.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Satisfação no Trabalho -->
+        <div class="bg-gradient-to-br from-lilas-600 to-purple-800 text-white rounded-3xl p-5 sm:p-6 shadow-md">
+          <div class="w-10 h-10 rounded-xl bg-white/15 text-white flex items-center justify-center text-lg mb-3">💜</div>
+          <h3 class="text-lg font-bold mb-2">Satisfação e Engajamento</h3>
+          <p class="text-xs text-lilas-100 mb-3 leading-relaxed">
+            Profissionais satisfeitos escrevem códigos melhores e permanecem motivados diante de desafios.
+          </p>
+          <div class="space-y-2 text-xs">
+            <div class="bg-white/10 px-3 py-2 rounded-xl">✨ <strong>Segurança Psicológica:</strong> Liberdade para tirar dúvidas sem medo de julgamento.</div>
+            <div class="bg-white/10 px-3 py-2 rounded-xl">🏆 <strong>Reconhecimento:</strong> Celebrar cada entrega concluída da equipe.</div>
+            <div class="bg-white/10 px-3 py-2 rounded-xl">🌱 <strong>Crescimento Contínuo:</strong> Feedbacks construtivos e espaço para aprender.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SLIDE 13: ATIVIDADE DE FIXAÇÃO INTERATIVA (QUIZ SITUACIONAL)
+    ====================================================================== -->
+    <section class="slide slide-hidden w-full h-full flex-col justify-center max-w-4xl mx-auto" data-group="quiz">
+      <div class="text-center mb-4">
+        <span class="inline-block px-3 py-1 rounded-full bg-lilas-100 text-lilas-700 text-xs font-bold uppercase tracking-wider mb-1">Atividade de Fixação</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Desafio Prático: Você no Comando do Projeto!</h2>
+        <p class="text-slate-600 text-xs sm:text-sm">Analise 3 situações reais do <strong>FastFood App</strong> e identifique qual pilar resolve ou explica cada cenário.</p>
+      </div>
+
+      <!-- Container do Quiz -->
+      <div id="quizCard" class="bg-white rounded-3xl p-5 sm:p-8 border border-lilas-200 shadow-lg">
+        <!-- Cabeçalho da Pergunta -->
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-lilas-100">
+          <span id="quizStep" class="text-xs font-bold text-lilas-700 uppercase tracking-wider">Questão 1 de 3</span>
+          <span id="quizScoreBadge" class="px-3 py-1 rounded-full bg-lilas-50 text-lilas-800 font-mono text-xs font-bold">Acertos: 0</span>
+        </div>
+
+        <!-- Enunciado -->
+        <h3 id="quizQuestion" class="text-base sm:text-xl font-bold text-slate-900 mb-5 leading-snug">
+          Carregando questão...
+        </h3>
+
+        <!-- Alternativas -->
+        <div id="quizOptions" class="space-y-3 mb-5"></div>
+
+        <!-- Feedback Imediato -->
+        <div id="quizFeedback" class="hidden rounded-2xl p-4 mb-4 text-xs sm:text-sm leading-relaxed"></div>
+
+        <!-- Botão Próxima Questão -->
+        <div class="flex justify-end">
+          <button id="quizNextBtn" onclick="nextQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-lilas-600 hover:bg-lilas-700 text-white font-bold text-sm transition-colors cursor-pointer">
+            Próxima Questão →
+          </button>
+        </div>
+      </div>
+
+      <!-- Tela Final de Conclusão do Quiz -->
+      <div id="quizResult" class="hidden bg-white rounded-3xl p-6 sm:p-8 border border-lilas-200 shadow-lg text-center">
+        <div class="w-16 h-16 rounded-2xl bg-lilas-100 text-lilas-600 flex items-center justify-center text-3xl mx-auto mb-4">🎓</div>
+        <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">Parabéns por Concluir a Jornada!</h3>
+        <p id="quizFinalText" class="text-slate-600 text-sm sm:text-base max-w-xl mx-auto mb-6"></p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6 text-left">
+          <div class="p-3 rounded-2xl bg-lilas-50 border border-lilas-200">
+            <span class="font-bold text-xs text-lilas-800 block">1. Visão Sistêmica</span>
+            <span class="text-[11px] text-slate-600">Conectar partes ao todo</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-lilas-50 border border-lilas-200">
+            <span class="font-bold text-xs text-lilas-800 block">2. Planejamento</span>
+            <span class="text-[11px] text-slate-600">Metas e priorização</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-lilas-50 border border-lilas-200">
+            <span class="font-bold text-xs text-lilas-800 block">3. Organização</span>
+            <span class="text-[11px] text-slate-600">Papéis e fluxos claros</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-lilas-50 border border-lilas-200">
+            <span class="font-bold text-xs text-lilas-800 block">4. Comunicação</span>
+            <span class="text-[11px] text-slate-600">Clareza e colaboração</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl border-2 border-lilas-300 text-lilas-700 hover:bg-lilas-50 font-bold text-sm transition-colors cursor-pointer">
+            Refazer Atividade
+          </button>
+          <button onclick="goToSlide(0)" class="px-5 py-2.5 rounded-xl bg-lilas-600 hover:bg-lilas-700 text-white font-bold text-sm transition-colors cursor-pointer">
+            Voltar ao Início
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rodapé de Navegação -->
+  <footer class="w-full bg-white/95 backdrop-blur-md border-t border-lilas-200 px-4 sm:px-6 py-3 shrink-0 z-30">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      
+      <!-- Botão Anterior -->
+      <button id="prevBtn" onclick="prevSlide()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-lilas-200 bg-white hover:bg-lilas-50 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-semibold text-xs sm:text-sm transition-all cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span>Anterior</span>
+      </button>
+
+      <!-- Bolinhas Indicadoras de Slides (Dots) -->
+      <div id="dotsContainer" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-1" aria-label="Indicadores de slides">
+        <!-- Preenchido via JavaScript -->
+      </div>
+
+      <!-- Botão Próximo -->
+      <button id="nextBtn" onclick="nextSlide()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-lilas-600 hover:bg-lilas-700 disabled:opacity-40 disabled:pointer-events-none text-white font-semibold text-xs sm:text-sm shadow-sm transition-all cursor-pointer">
+        <span>Próximo</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+
+    </div>
+  </footer>
+
+  <!-- Lógica JavaScript da Apresentação e Quiz -->
+  <script>
+    // Seleção de elementos principais
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+
+    const progressBar = document.getElementById('progressBar');
+    const slideBadge = document.getElementById('slideBadge');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const dotsContainer = document.getElementById('dotsContainer');
+    const navPills = document.querySelectorAll('.nav-pill');
+
+    // Criar bolinhas indicadoras no rodapé
+    function initDots() {
+      dotsContainer.innerHTML = '';
+      for (let i = 0; i < totalSlides; i++) {
+        const dot = document.createElement('button');
+        dot.setAttribute('aria-label', `Ir para o slide ${i + 1}`);
+        dot.className = 'dot-btn h-2.5 rounded-full transition-all duration-300 cursor-pointer';
+        dot.onclick = () => goToSlide(i);
+        dotsContainer.appendChild(dot);
+      }
+    }
+
+    // Atualizar estado visual da apresentação
+    function updateSlideUI() {
+      slides.forEach((slide, index) => {
+        if (index === currentSlide) {
+          slide.classList.remove('slide-hidden');
+          slide.classList.add('slide-active');
+        } else {
+          slide.classList.add('slide-hidden');
+          slide.classList.remove('slide-active');
+        }
+      });
+
+      // Barra de progresso e contador
+      const percentage = ((currentSlide + 1) / totalSlides) * 100;
+      progressBar.style.width = `${percentage}%`;
+      slideBadge.textContent = `Slide ${currentSlide + 1} / ${totalSlides}`;
+
+      // Estado dos botões
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.disabled = currentSlide === totalSlides - 1;
+
+      // Atualizar dots
+      const dots = document.querySelectorAll('.dot-btn');
+      dots.forEach((dot, index) => {
+        if (index === currentSlide) {
+          dot.classList.remove('w-2.5', 'bg-lilas-200', 'hover:bg-lilas-300');
+          dot.classList.add('w-7', 'bg-lilas-600');
+        } else {
+          dot.classList.remove('w-7', 'bg-lilas-600');
+          dot.classList.add('w-2.5', 'bg-lilas-200', 'hover:bg-lilas-300');
+        }
+      });
+
+      // Destacar seção ativa na barra superior
+      const activeGroup = slides[currentSlide].getAttribute('data-group');
+      navPills.forEach(pill => {
+        if (pill.getAttribute('data-nav-group') === activeGroup) {
+          pill.classList.add('bg-lilas-600', 'text-white', 'shadow-xs');
+          pill.classList.remove('text-slate-600', 'hover:bg-lilas-100');
+        } else {
+          pill.classList.remove('bg-lilas-600', 'text-white', 'shadow-xs');
+          pill.classList.add('text-slate-600', 'hover:bg-lilas-100');
+        }
+      });
+
+      // Rolar container para o topo em telas menores
+      document.getElementById('slidesContainer').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToSlide(index) {
+      if (index >= 0 && index < totalSlides) {
+        currentSlide = index;
+        updateSlideUI();
+      }
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides - 1) {
+        currentSlide++;
+        updateSlideUI();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        currentSlide--;
+        updateSlideUI();
+      }
+    }
+
+    // Navegação por teclado (Setas e Barra de Espaço)
+    document.addEventListener('keydown', (e) => {
+      // Evitar conflito caso o foco esteja em um botão específico com Espaço
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === ' ' && document.activeElement.tagName !== 'BUTTON') {
+        e.preventDefault();
+        nextSlide();
+      }
+    });
+
+    // =========================================================================
+    // INTERATIVIDADE DO SLIDE 3: INSPETOR DE ARQUITETURA SISTÊMICA
+    // =========================================================================
+    const systemNodesData = {
+      cliente: {
+        badge: 'MÓDULO: FRONTEND (APP)',
+        desc: '<strong>Papel no Sistema:</strong> Exibe o cardápio, coleta o endereço e envia o pedido para a API. Se o Frontend enviar dados incompletos, o Backend rejeita a compra e a cozinha nunca recebe o pedido.',
+        links: 'Usuário ↔ Backend API'
+      },
+      backend: {
+        badge: 'MÓDULO: BACKEND (API CENTRAL)',
+        desc: '<strong>Papel no Sistema:</strong> É o cérebro do sistema. Valida preços, calcula frete, consulta estoque no banco e autoriza o pagamento. Uma falha aqui paralisa todo o ecossistema.',
+        links: 'Frontend ↔ Banco ↔ Pagamento'
+      },
+      banco: {
+        badge: 'MÓDULO: BANCO DE DADOS',
+        desc: '<strong>Papel no Sistema:</strong> Guarda histórico de pedidos, cardápio e cadastro de clientes. Se uma tabela for alterada sem aviso (Micro), relatórios financeiros e APIs quebram (Macro).',
+        links: 'Backend API ↔ Relatórios'
+      },
+      pagamento: {
+        badge: 'MÓDULO: GATEWAY DE PAGAMENTO',
+        desc: '<strong>Papel no Sistema:</strong> Serviço externo que confirma o Pix ou Cartão. O sistema precisa tratar lentidões externas para não cobrar o cliente duas vezes.',
+        links: 'Backend API ↔ Banco / Operadora'
+      },
+      cozinha: {
+        badge: 'MÓDULO: PAINEL DA COZINHA',
+        desc: '<strong>Papel no Sistema:</strong> Onde o mundo digital vira hambúrguer real! Recebe apenas pedidos pagos e atualiza o status ("Em preparo", "Saiu para entrega") para o cliente.',
+        links: 'Backend API ↔ Operação Física'
+      }
+    };
+
+    function inspectNode(key) {
+      const data = systemNodesData[key];
+      if (!data) return;
+
+      document.getElementById('nodeBadge').textContent = data.badge;
+      document.getElementById('nodeDesc').innerHTML = data.desc;
+      document.getElementById('nodeLinks').textContent = data.links;
+
+      // Atualiza estilo dos botões
+      const nodes = document.querySelectorAll('.sys-node');
+      nodes.forEach(btn => {
+        btn.classList.remove('border-lilas-600', 'bg-lilas-50');
+        btn.classList.add('border-slate-200', 'bg-slate-50');
+      });
+
+      const activeBtn = document.querySelector(`button[onclick="inspectNode('${key}')"]`);
+      if (activeBtn) {
+        activeBtn.classList.remove('border-slate-200', 'bg-slate-50');
+        activeBtn.classList.add('border-lilas-600', 'bg-lilas-50');
+      }
+    }
+
+    // =========================================================================
+    // INTERATIVIDADE DO SLIDE 13: ATIVIDADE DE FIXAÇÃO (QUIZ)
+    // =========================================================================
+    const quizData = [
+      {
+        question: '1. Um desenvolvedor alterou o formato da data de entrega no Banco de Dados para deixar o código "mais bonito", mas não verificou que o App do cliente e o Painel da Cozinha liam o formato antigo, travando os pedidos. Qual competência faltou?',
+        options: [
+          'Visão Sistêmica (enxergar como uma parte afeta o todo)',
+          'Velocidade de digitação no teclado',
+          'Uso de cores mais chamativas no botão de compra'
+        ],
+        correct: 0,
+        explanation: 'Exato! Faltou <strong>Visão Sistêmica</strong>. No desenvolvimento de software, nenhuma alteração é isolada: mudar uma estrutura no Microcosmo (banco) sem avaliar os dependentes impacta o Macrocosmo (todo o sistema).'
+      },
+      {
+        question: '2. O cliente pediu um aplicativo de delivery em 60 dias. A equipe decidiu focar primeiro no cardápio, carrinho e pagamento via Pix, deixando o "clube de pontos gamificado" para a versão 2.0. Qual pilar foi bem aplicado?',
+        options: [
+          'Improvisação técnica sem documentação',
+          'Planejamento Estratégico e Definição de Prioridades (MVP)',
+          'Estrutura hierárquica rígida'
+        ],
+        correct: 1,
+        explanation: 'Muito bem! Isso é <strong>Planejamento Estratégico</strong> na prática: priorizar o essencial (MVP) para usar tempo e recursos com inteligência e entregar valor real dentro do prazo.'
+      },
+      {
+        question: '3. Durante a semana, dois devs começaram a programar a mesma tela de login sem saber, enquanto uma falha urgente no Pix ficou parada sem responsável. O que resolveria esse problema?',
+        options: [
+          'Trocar a linguagem de programação do projeto',
+          'Organização do Trabalho (papéis claros + Quadro Kanban) e Comunicação',
+          'Ignorar os prazos e trabalhar sem reuniões'
+        ],
+        correct: 1,
+        explanation: 'Perfeito! A <strong>Organização do Trabalho</strong> (com um quadro visual de tarefas como o Kanban e responsabilidades definidas) aliada à <strong>Comunicação</strong> diária evita trabalho duplicado e garante que prioridades sejam atendidas.'
+      }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+    let answered = false;
+
+    function renderQuestion() {
+      const q = quizData[currentQ];
+      answered = false;
+
+      document.getElementById('quizStep').textContent = `Questão ${currentQ + 1} de ${quizData.length}`;
+      document.getElementById('quizScoreBadge').textContent = `Acertos: ${score}`;
+      document.getElementById('quizQuestion').textContent = q.question;
+
+      const optionsDiv = document.getElementById('quizOptions');
+      optionsDiv.innerHTML = '';
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-lilas-400 hover:bg-lilas-50/50 text-xs sm:text-sm font-medium text-slate-800 transition-all flex items-center gap-3 cursor-pointer';
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-lilas-100 text-lilas-800 font-bold text-xs flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span>
+          <span>${optText}</span>
+        `;
+        btn.onclick = () => selectAnswer(idx, btn);
+        optionsDiv.appendChild(btn);
+      });
+
+      const feedback = document.getElementById('quizFeedback');
+      feedback.classList.add('hidden');
+      document.getElementById('quizNextBtn').classList.add('hidden');
+    }
+
+    function selectAnswer(selectedIndex, clickedBtn) {
+      if (answered) return;
+      answered = true;
+
+      const q = quizData[currentQ];
+      const allBtns = document.querySelectorAll('.quiz-opt');
+      const feedback = document.getElementById('quizFeedback');
+
+      allBtns.forEach((btn, idx) => {
+        btn.classList.remove('hover:border-lilas-400', 'hover:bg-lilas-50/50');
+        btn.classList.add('cursor-default');
+        if (idx === q.correct) {
+          btn.classList.remove('border-slate-200');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+        } else if (idx === selectedIndex && selectedIndex !== q.correct) {
+          btn.classList.remove('border-slate-200');
+          btn.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-950');
+        }
+      });
+
+      if (selectedIndex === q.correct) {
+        score++;
+        document.getElementById('quizScoreBadge').textContent = `Acertos: ${score}`;
+        feedback.className = 'rounded-2xl p-4 mb-4 text-xs sm:text-sm leading-relaxed bg-emerald-100/80 text-emerald-900 border border-emerald-300';
+      } else {
+        feedback.className = 'rounded-2xl p-4 mb-4 text-xs sm:text-sm leading-relaxed bg-amber-100/80 text-amber-950 border border-amber-300';
+      }
+
+      feedback.innerHTML = q.explanation;
+      feedback.classList.remove('hidden');
+
+      const nextBtn = document.getElementById('quizNextBtn');
+      nextBtn.textContent = currentQ < quizData.length - 1 ? 'Próxima Questão →' : 'Ver Resultado Final 🎉';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      if (currentQ < quizData.length - 1) {
+        currentQ++;
+        renderQuestion();
+      } else {
+        document.getElementById('quizCard').classList.add('hidden');
+        const resultDiv = document.getElementById('quizResult');
+        resultDiv.classList.remove('hidden');
+        document.getElementById('quizFinalText').innerHTML = `
+          Você acertou <strong>${score} de ${quizData.length}</strong> cenários práticos! Agora você já sabe que desenvolver grandes sistemas exige unir código de qualidade com visão sistêmica, planejamento, organização e comunicação.
+        `;
+      }
+    }
+
+    function resetQuiz() {
+      currentQ = 0;
+      score = 0;
+      document.getElementById('quizResult').classList.add('hidden');
+      document.getElementById('quizCard').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    // Inicialização ao carregar a página
+    window.addEventListener('DOMContentLoaded', () => {
+      initDots();
+      updateSlideUI();
+      renderQuestion();
+    });
+  </script>
+</body>
+</html>
